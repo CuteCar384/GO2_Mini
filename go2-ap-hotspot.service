@@ -1,0 +1,13 @@
+[Unit]
+Description=GO2 default 5 GHz Wi-Fi hotspot
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=/etc/go2-ap.env
+ExecStart=/home/unitree/GO2_Mini/go2-ap-hotspot.sh
+
+[Install]
+WantedBy=multi-user.target
