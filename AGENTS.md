@@ -21,7 +21,7 @@
 - 每次重启控制台服务前，先确认机器狗空闲、没有导航或运动任务。
 - 只覆盖 `/home/unitree/GO2_Mini/` 中本项目文件；不要覆盖或清理机器狗上的 `results/`、地图、照片、语音记录、设置或用户数据。
 - 不要把 SSH/sudo/AP 密码、token 或机器专属密钥写入 Git。AP 密码只保存在目标机 `/etc/go2-ap.env`，文件权限为 `0600`。
-- 新机器的 ROS overlay 路径可能不同。先核对 `go2-mini-foxy.service` 中的 Foxy 和 Unitree overlay 路径，再安装服务。
+- 新机器的 ROS overlay 路径可能不同。先核对 Foxy、overlay 和 `unitree_api.msg.Request` 导入，再用部署脚本的第二个参数传入实际 overlay 路径。
 - 冒烟检查只读网页和 API、检查 systemd 状态及 WAV 文件；不要用 HTTP 冒烟测试调用动作或摇杆接口。
 - Unitree Sport/VUI API ID 可能随固件变化。改动作、音量或话题前先在目标狗核对 SDK、ROS 话题和固件版本。
 

@@ -9,8 +9,9 @@ User=unitree
 WorkingDirectory=/home/unitree/GO2_Mini
 Environment=GO2_MINI_HOME=/home/unitree/GO2_Mini
 Environment=GO2_MINI_PORT=8000
+Environment=GO2_MINI_ROS2_SETUP=/home/unitree/unitree_ros2/cyclonedds_ws/install/setup.bash
 Environment=RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-ExecStart=/bin/bash -lc 'source /opt/ros/foxy/setup.bash && source /home/unitree/unitree_ros2/cyclonedds_ws/install/setup.bash && exec python3 /home/unitree/GO2_Mini/mini_console.py'
+ExecStart=/bin/bash -lc 'source /opt/ros/foxy/setup.bash && source "$GO2_MINI_ROS2_SETUP" && exec python3 /home/unitree/GO2_Mini/mini_console.py'
 Restart=on-failure
 RestartSec=3
 

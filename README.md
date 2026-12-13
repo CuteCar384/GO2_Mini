@@ -29,7 +29,7 @@ Unitree Go2 的轻量网页遥控和语音播报程序，运行在机器狗原�
 先按 [`docs/deployment.md`](docs/deployment.md) 在新狗确认原生 Foxy、Unitree ROS 2 overlay 和 AP 密钥配置。部署前确认狗空闲、没有运动任务，然后运行：
 
 ```bash
-./tools/deploy_to_robot.sh <机器狗IP>
+./tools/deploy_to_robot.sh <机器狗IP> [ROS-2-overlay-setup.bash]
 ```
 
 部署后连接狗的 Wi-Fi，打开 `http://10.42.0.1:8000/`；也可访问 `http://<机器狗IP>:8000/`。本程序按需求不启用网页 token，建议只在狗的隔离 AP 或可信局域网使用，不要暴露到公网。

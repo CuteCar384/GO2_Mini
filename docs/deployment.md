@@ -11,11 +11,17 @@ ls /home/unitree/unitree_ros2/cyclonedds_ws/install/setup.bash
 nmcli device status
 ```
 
-机器狗需要原生 Ubuntu/ROS 2 Foxy、Unitree ROS 2 CycloneDDS overlay，以及支持 AP 模式的无线网卡（示例接口 `wlan0`）。本项目不使用狗端 Docker Jazzy。若 Foxy/overlay 路径不同，先改 `go2-mini-foxy.service` 的 `ExecStart`，再运行部署脚本。
+机器狗需要原生 Ubuntu/ROS 2 Foxy、Unitree ROS 2 overlay，以及支持 AP 模式的无线网卡（示例接口 `wlan0`）。本项目不使用狗端 Docker Jazzy。部署脚本会验证 `unitree_api.msg.Request` 可导入，并把 overlay 路径写入目标 systemd 服务；路径不是默认值时，把实际 `setup.bash` 路径作为脚本第二个参数传入。
+
+本次新狗的 Foxy overlay 位于 `/home/unitree/unitree_ros2/cyclonedds_ws.host-foxy-backup/install/setup.bash`，默认 overlay 路径不存在；该 overlay 的 `unitree_api.msg.Request` 导入已验证可用。同类机器可直接运行：
+
+```bash
+./tools/deploy_to_robot.sh <机器狗IP> /home/unitree/unitree_ros2/cyclonedds_ws.host-foxy-backup/install/setup.bash
+```
 
 ## 2. 安装可选 5 GHz AP
 
-`go2-ap-hotspot.sh` 通过 NetworkManager 创建 5 GHz、channel 36 的热点。首次会从未占用名称中选 `GO2_01`、`GO2_02`……并写入 `/etc/go2-ap-ssid`，之后重启沿用该名称。NetworkManager shared 模式通常为狗分配 `10.42.0.1`；部署后以目标机实际地址为准。
+`go2-ap-hotspot.sh` 通过 NetworkManager 创建 5 GHz、channel 36 的热点。首次会从未占用名称中选 `GO2_01`、`GO2_02`……并写入 `/etc/go2-ap-ssid`，之后重启沿用该名称；profile 已存在时会复用，不重复创建。NetworkManager shared 模式通常为狗分配 `10.42.0.1`；部署后以目标机实际地址为准。
 
 先在目标机安全配置 AP 密码。不要把真实密码粘进 Git 仓库或部署脚本：
 
@@ -42,14 +48,14 @@ nmcli connection show --active
 ip -4 addr show wlan0
 ```
 
-如果网卡名不是 `wlan0`，把实际名称写入 `GO2_AP_IFACE`。若已存在旧热点配置，脚本会顺延到下一个可用名称；`/etc/go2-ap-ssid` 是该机器的本地状态，不要放入仓库。
+如果网卡名不是 `wlan0`，把实际名称写入 `GO2_AP_IFACE`。部署第二只狗时，可将 `GO2_02` 写入 `/etc/go2-ap-ssid`，为两台机器分配不同名称。该文件是机器本地状态，不要放入仓库。本次新狗已使用 `GO2_02`、5 GHz channel 36，原有其他 NetworkManager profiles 保留。
 
 ## 3. 部署网页控制台
 
 在维护电脑的仓库根目录执行：
 
 ```bash
-./tools/deploy_to_robot.sh <机器狗IP>
+./tools/deploy_to_robot.sh <机器狗IP> [ROS-2-overlay-setup.bash]
 ```
 
 脚本会再次要求输入 `YES` 确认狗空闲，然后复制网页、五段 WAV 和 systemd 文件，启用并重启控制台。它不会删除狗端其他目录。
@@ -148,3 +154,10 @@ systemd-run --user --scope --quiet -p CPUQuota=200% -p MemoryMax=6G -- \
 | 音量滑块工作但听感不变 | 检查 `/api/volume`、狗端 ROS VUI 请求话题 `/api/vui/request` 与 `api_id=1003`，并确认目标固件支持该接口 |
 
 部署/重启只检查 GET API；不要为验证动作调用动作 POST。要听音频时由操作者在狗周围确认安全后点选播报。
+
+## 8. 第二只狗部署记录（2026-12-13）
+
+- 目标为 Ubuntu 20.04.5 + ROS 2 Foxy。默认 overlay 路径不存在；可用 Foxy overlay 为 `/home/unitree/unitree_ros2/cyclonedds_ws.host-foxy-backup/install/setup.bash`，`unitree_api.msg.Request` 导入成功。
+- 目标原有 AP profile 为 `Go2-Stairs-5G`，本次保留该 profile，另设 Mini AP 为 `GO2_02`，5 GHz channel 36，IP `10.42.0.1`。把名称写入 `/etc/go2-ap-ssid` 可跨启动固定名称。
+- 控制台服务已启用；GET `/` 返回 200，`/api/sounds` 和 `/api/actions` 返回完整数据；五段 WAV 校验和与仓库相同；默认音量 POST 10/10 返回成功。
+- 部署期间没有调用动作或摇杆 API。新的 AP 脚本在 profile 已存在时会复用，以便 systemd 下次启动正常。

@@ -15,7 +15,9 @@ else
   printf '%s\n' "$SSID" > "$SSID_FILE"
 fi
 
-nmcli connection add type wifi ifname "$IFACE" con-name "$SSID" ssid "$SSID" >/dev/null
+if ! nmcli -g NAME connection show | grep -Fxq "$SSID"; then
+  nmcli connection add type wifi ifname "$IFACE" con-name "$SSID" ssid "$SSID" >/dev/null
+fi
 nmcli connection modify "$SSID" \
   802-11-wireless.mode ap 802-11-wireless.band a 802-11-wireless.channel 36 \
   802-11-wireless-security.key-mgmt wpa-psk \
