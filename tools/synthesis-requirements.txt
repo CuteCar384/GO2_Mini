@@ -21,3 +21,4 @@ x-transformers==2.11.24
 wetext==0.0.4
 gdown==5.1.0
 wget==3.2
+edge-tts==7.4.2

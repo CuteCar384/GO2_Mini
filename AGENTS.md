@@ -10,8 +10,9 @@
 ## 必须保留的行为
 
 - HTTP 端口默认 `8000`，服务监听所有网卡；界面按当前需求不使用 token，只能放在狗的隔离 AP 或可信局域网。
-- 首次音量默认 `10/10`。用户手动调节后保存在浏览器本地存储中。
-- 固定语音 WAV 必须保存在 `sounds/` 并随部署复制；播放时只读取 WAV，不在狗端合成。
+- 部署脚本在端口 8000 就绪后调用 `/api/volume` 设置狗端音量 `10/10`；用户在界面手动调节后保存在浏览器本地存储中。
+- 音色1 CosyVoice WAV 保存在 `sounds/`；音色2 Edge TTS WAV 保存在 `sounds_edge/`。两组各含五条 WAV，部署时都要复制；狗端不做合成。
+- 录音播报先写入 `recordings/recording_N.wav` 再播放；只允许删除录音，固定文案不可删除。部署时保留狗端 `recordings/`，不覆盖或清理用户录音。
 - 狗端不需要 CosyVoice、PyTorch、CUDA 或 Piper。CosyVoice3 只在开发机上可选地重合成音频。
 - 运动控制应保留松手停车和 0.35 秒看门狗；网页加载本身不能发运动或动作命令。
 - 前/左/后空翻按钮必须红色，并保留两次确认。
@@ -27,6 +28,7 @@
 
 ## 音频变更
 
-- 五条标准文案以 `README.md` 为准；第 3 条是“阿姨您慢点，请跟我到1号柜台办理。”
-- WAV 格式为 mono、PCM16、22050 Hz。修改文案后用 `tools/synthesize_phrases.py` 在有 GPU 的开发机合成，检查格式和非空，再更新仓库和目标机。
+- 五条标准文案以 `README.md` 为准；第 3 条是“阿姨您慢点，请跟我到1号柜台办理。”，第 4 条文字在“陌生”后有停顿标点。音色1第 4 条现有 WAV 按要求未重合成；音色2使用新文本合成。
+- 本机 CosyVoice 源码、模型权重和合成环境保留在 `results/tts_lab/CosyVoice/`，供后续重合成复用；模型和环境不进 Git。
+- WAV 格式为 mono、PCM16、22050 Hz。CosyVoice 用 `tools/synthesize_phrases.py`，Edge TTS 用 `tools/synthesize_edge_phrases.py`；检查格式和非空，再更新仓库和目标机。
 - RTX 50 系列开发机使用 PyTorch CUDA 12.8（测试组合为 PyTorch 2.8.0+cu128）。合成时限制 CPU/内存，见 `docs/deployment.md`。
