@@ -22,6 +22,7 @@ nmcli device status
 ## 2. 安装可选 5 GHz AP
 
 `go2-ap-hotspot.sh` 通过 NetworkManager 创建 5 GHz、channel 36 的热点。首次会从未占用名称中选 `GO2_01`、`GO2_02`……并写入 `/etc/go2-ap-ssid`，之后重启沿用该名称；profile 已存在时会复用，不重复创建。NetworkManager shared 模式通常为狗分配 `10.42.0.1`；部署后以目标机实际地址为准。
+若 NetworkManager 中存在同 SSID 的客户端和 AP profile，脚本按 UUID 选择 AP profile，避免同名连接导致开机服务选错配置。
 
 先在目标机安全配置 AP 密码。不要把真实密码粘进 Git 仓库或部署脚本：
 
